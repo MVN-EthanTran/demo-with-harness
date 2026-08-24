@@ -21,7 +21,7 @@ When this list and the conversation disagree, **this list wins**.
 | ID  | Behavior                                              | Verification                                  | State       | Evidence |
 | --- | ----------------------------------------------------- | --------------------------------------------- | ----------- | -------- |
 | F0  | App boots (incl. Postgres connection) and `GET /` returns `Hello World!` | `docker compose up -d db && npm run test:e2e` | passing | `test/app.e2e-spec.ts` (baseline) |
-| F1  | _(next feature — replace me)_                         | _(command that proves it)_                    | not_started | —        |
+| F1  | Login API: `POST /auth/register` creates a user (bcrypt-hashed password); `POST /auth/login` returns a JWT for valid credentials, 401 otherwise; duplicate email → 409; bad input → 400 | `docker compose up -d db && npm run migration:run && npm run test:e2e` | passing | `test/auth.e2e-spec.ts` (6 cases green); unit `src/auth/auth.service.spec.ts`, `src/users/users.service.spec.ts` |
 
 > F0 is the scaffold baseline. Add real features as F1, F2, … Keep the table
 > ordered by intended work sequence.

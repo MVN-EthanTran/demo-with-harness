@@ -5,13 +5,18 @@ Goal: a fresh session reaches an executable state in ~3 minutes. Source: Lecture
 
 ## Current state
 
-- **Latest checkpoint:** initialization — Nest starter + harness docs + TypeORM/Postgres
-  stack wired in. Not yet committed (commit only when the user asks).
+- **Latest checkpoint:** F1 Login API (register + login with JWT) complete and
+  verified. Not yet committed (commit only when the user asks).
 - **Build:** `npm run build` passing.
 - **Lint:** 0 errors, 1 warning (`no-floating-promises` in `src/main.ts` — Nest default).
-- **Unit tests:** 1/1 passing (no DB needed).
-- **E2E tests:** 1/1 passing, verified against Dockerized `postgres:16`
-  (`docker compose up -d db`). DB torn down after; no containers left running.
+- **Unit tests:** 8/8 passing (no DB needed) — app + `AuthService` + `UsersService`.
+- **E2E tests:** 7/7 passing (baseline `/` + 6 auth cases), verified against
+  Dockerized `postgres:16`. DB torn down after; no containers left running.
+
+> **Env note (this session only):** the sibling project's Postgres was holding
+> host port 5432, so F1 was verified with `DB_PORT=5433` (e.g.
+> `export DB_PORT=5433` before the DB/migration/E2E commands). On a free host the
+> documented commands work as-is on 5432.
 
 ## Completed
 
@@ -25,6 +30,13 @@ Goal: a fresh session reaches an executable state in ~3 minutes. Source: Lecture
   `@nestjs/config`), `src/config/data-source.ts`, `src/database/database.module.ts`,
   `ConfigModule`+`DatabaseModule` in `AppModule`, migration scripts, `db` service in
   compose, `docs/DATABASE.md`. Verified: build + unit + E2E (against real Postgres).
+- **F1 Login API:** `src/users/` (User entity, service, module) + `src/auth/`
+  (service, controller, module, register/login DTOs). `POST /auth/register`
+  (bcrypt hash, 201, 409 on duplicate) and `POST /auth/login` (JWT via
+  `@nestjs/jwt`, 200 / 401). Global `ValidationPipe` via `APP_PIPE` in `AppModule`
+  (400 on bad input). Migration `1756000000000-CreateUsers`. JWT config env-driven
+  (`JWT_SECRET`, `JWT_EXPIRES_IN`) in `.env.example` + compose. Test env secret via
+  `test/setup-e2e.ts`.
 
 ## In progress
 
@@ -33,6 +45,8 @@ Goal: a fresh session reaches an executable state in ~3 minutes. Source: Lecture
 ## Known issues
 
 - `src/main.ts` emits one `no-floating-promises` lint warning (scaffold default).
+- `bcryptjs` (pure JS) is used instead of `bcrypt` — the native `bcrypt` build is
+  unreliable on the Alpine/musl Docker base (see `DECISIONS.md`).
 
 ## Next steps
 

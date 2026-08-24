@@ -5,6 +5,11 @@ don't re-litigate or contradict past choices. Newest first. Source: Lecture 05.
 
 | Date       | Decision                                              | Reason                                                        | Rejected alternative                          |
 | ---------- | ----------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| 2026-08-24 | Login API = register + login, stateless JWT (`@nestjs/jwt`) | Login needs users to exist; JWT is the idiomatic Nest default and keeps the server stateless | Login-only (no way to create users); session cookies |
+| 2026-08-24 | `bcryptjs` (pure JS) for password hashing, not `bcrypt` | Native `bcrypt` build is unreliable on the Alpine/musl Docker base (needs toolchain / musl prebuilds); pure JS keeps Docker+CI reproducible | `bcrypt` (native); argon2 (also native) |
+| 2026-08-24 | UUID PK default `gen_random_uuid()` in the migration | Built into Postgres 16 core — no `uuid-ossp` extension dependency to install | `uuid_generate_v4()` (needs `uuid-ossp`); serial int PK |
+| 2026-08-24 | Global `ValidationPipe` via `APP_PIPE` (not `main.ts`) | One registration covers runtime **and** E2E identically; DTO validation can't silently differ between them | `app.useGlobalPipes` in `main.ts` (E2E bypasses it) |
+| 2026-08-24 | Test-only `JWT_SECRET` in `test/setup-e2e.ts` | App fails fast without the secret; one setup file keeps every E2E spec bootable without per-spec env writes | Hardcode a fallback secret in code; set env per spec |
 | 2026-08-24 | Adopt a router `CLAUDE.md` + split `docs/`            | One giant instruction file rots and loses the middle (L04)    | Single monolithic instructions file           |
 | 2026-08-24 | Feature list (`docs/features.md`) is source of truth  | Scheduler/verifier/handoff all depend on one structure (L08)  | Tracking scope only in conversation           |
 | 2026-08-24 | E2E required for cross-boundary changes               | Unit tests are blind to boundary defects (L10)                | Trusting unit tests alone                      |
