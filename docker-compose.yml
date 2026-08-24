@@ -1,0 +1,54 @@
+# Reproducible dev environment (Lecture 06: initialization / Lecture 02: environment).
+#   docker compose up --build          -> Postgres + live-reload dev server on :3000
+#   docker compose up -d db            -> just Postgres (e.g. to run tests on the host)
+#   docker compose run --rm app npm test         -> unit suite (no DB needed)
+#   docker compose run --rm app npm run test:e2e -> E2E against the db service
+#   docker compose run --rm app npm run migration:run
+#
+# The node_modules volume keeps the container's install from being clobbered by
+# the bind mount of the host source, so the environment stays reproducible.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_DATABASE:-demo}
+    ports:
+      - '${DB_PORT:-5432}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME:-postgres} -d ${DB_DATABASE:-demo}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      target: dev
+    ports:
+      - '${PORT:-3000}:3000'
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_DATABASE: ${DB_DATABASE:-demo}
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: npm run start:dev
+
+volumes:
+  pgdata:

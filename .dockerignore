@@ -1,0 +1,16 @@
+# Keep the build context small and reproducible — never ship host artifacts.
+node_modules
+dist
+build
+coverage
+.git
+.gitignore
+.env
+*.log
+.DS_Store
+.idea
+.vscode
+.devcontainer
+Dockerfile
+docker-compose.yml
+.dockerignore

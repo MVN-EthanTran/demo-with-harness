@@ -1,0 +1,19 @@
+{
+  "// note": "Reproducible editor environment — VS Code / GitHub Codespaces. Reuses the Dockerfile 'dev' stage so the editor and CI share one Node runtime (Lecture 02: Environment pillar).",
+  "name": "demo-with-harness",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "target": "dev"
+  },
+  "forwardPorts": [3000],
+  "postCreateCommand": "npm ci",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# DECISIONS
+
+Durable record of *why* the project is shaped the way it is, so future sessions
+don't re-litigate or contradict past choices. Newest first. Source: Lecture 05.
+
+| Date       | Decision                                              | Reason                                                        | Rejected alternative                          |
+| ---------- | ----------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| 2026-08-24 | Adopt a router `CLAUDE.md` + split `docs/`            | One giant instruction file rots and loses the middle (L04)    | Single monolithic instructions file           |
+| 2026-08-24 | Feature list (`docs/features.md`) is source of truth  | Scheduler/verifier/handoff all depend on one structure (L08)  | Tracking scope only in conversation           |
+| 2026-08-24 | E2E required for cross-boundary changes               | Unit tests are blind to boundary defects (L10)                | Trusting unit tests alone                      |
+| 2026-08-24 | Enforce controller → service → provider layering      | Establish boundaries early so generated code stays consistent (L10) | Free-form module structure              |
+| 2026-08-24 | Keep the Nest CLI scaffold as the initialization base | Start from a template, not an empty dir (L06)                 | Hand-rolling bootstrap/config                  |
+| 2026-08-24 | Pin runtime: `.nvmrc` 24.18.0 + `engines` + Docker base | Self-describing, reproducible environment; no guessing versions (L02) | Relying on whatever Node the host has  |
+| 2026-08-24 | Multi-stage Dockerfile + compose serve dev & prod     | One env definition for local/editor/CI/prod (L02, L06)        | Separate ad-hoc setup per surface              |
+| 2026-08-24 | Data layer = TypeORM 1.x + Postgres 16 (`@nestjs/typeorm`) | Stated project stack; `1.1.0` is current `latest` (0.3.x now `legacy`) | Prisma; raw `pg`; TypeORM 0.3.x        |
+| 2026-08-24 | `synchronize: false` — schema only via checked-in migrations | Auto-sync drifts/​drops schema silently (L03 consistency)     | `synchronize: true` in dev                     |
+| 2026-08-24 | Single env-driven `data-source.ts` for app **and** CLI | One source of truth for the connection; no duplicated config   | Separate ormconfig for the CLI                 |
+| 2026-08-24 | Add `@nestjs/config` alongside the 3 named stack pieces | Idiomatic `.env` loading so local dev isn't half-wired         | Manual `dotenv` require in `main.ts`           |
+| 2026-08-24 | E2E requires a running Postgres; unit tests stay DB-free | Real components catch boundary defects (L10); keep units fast  | Mock the DB in E2E too                          |
+
+## Constraints (things that must not silently change)
+
+- Commit only when the user asks; one atomic change per commit.
+- Lint must stay at 0 errors; the single scaffold warning must not multiply.
+- No secrets or hardcoded ports/URLs in source — read from the environment.
