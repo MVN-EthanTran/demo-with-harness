@@ -5,6 +5,8 @@ don't re-litigate or contradict past choices. Newest first. Source: Lecture 05.
 
 | Date       | Decision                                              | Reason                                                        | Rejected alternative                          |
 | ---------- | ----------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| 2026-08-25 | Seed the admin user via a checked-in migration        | Data-changes go through migrations like schema (DATABASE.md); auto-applied by `migration:run`/`init.sh`; idempotent via `ON CONFLICT` | Seed script run by hand; `synchronize`-style bootstrap |
+| 2026-08-25 | No `role`/authorization column for the admin seed     | The app has no roles/guards yet; adding an unused column would be speculative (WIP=1, don't expand scope) | Add a `role` enum column now |
 | 2026-08-24 | Login API = register + login, stateless JWT (`@nestjs/jwt`) | Login needs users to exist; JWT is the idiomatic Nest default and keeps the server stateless | Login-only (no way to create users); session cookies |
 | 2026-08-24 | `bcryptjs` (pure JS) for password hashing, not `bcrypt` | Native `bcrypt` build is unreliable on the Alpine/musl Docker base (needs toolchain / musl prebuilds); pure JS keeps Docker+CI reproducible | `bcrypt` (native); argon2 (also native) |
 | 2026-08-24 | UUID PK default `gen_random_uuid()` in the migration | Built into Postgres 16 core — no `uuid-ossp` extension dependency to install | `uuid_generate_v4()` (needs `uuid-ossp`); serial int PK |

@@ -22,6 +22,7 @@ When this list and the conversation disagree, **this list wins**.
 | --- | ----------------------------------------------------- | --------------------------------------------- | ----------- | -------- |
 | F0  | App boots (incl. Postgres connection) and `GET /` returns `Hello World!` | `docker compose up -d db && npm run test:e2e` | passing | `test/app.e2e-spec.ts` (baseline) |
 | F1  | Login API: `POST /auth/register` creates a user (bcrypt-hashed password); `POST /auth/login` returns a JWT for valid credentials, 401 otherwise; duplicate email → 409; bad input → 400 | `docker compose up -d db && npm run migration:run && npm run test:e2e` | passing | `test/auth.e2e-spec.ts` (6 cases green); unit `src/auth/auth.service.spec.ts`, `src/users/users.service.spec.ts` |
+| F2  | Seed admin user (`admin@example.com` / `Admin@123`, bcrypt-hashed) via migration; the seeded account can log in | `docker compose up -d db && npm run migration:run && npm run test:e2e` | passing | `src/migrations/1756100000000-SeedAdminUser.ts`; `test/admin-seed.e2e-spec.ts` (login 200 / wrong-pw 401) |
 
 > F0 is the scaffold baseline. Add real features as F1, F2, … Keep the table
 > ordered by intended work sequence.

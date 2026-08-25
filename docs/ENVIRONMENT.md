@@ -35,6 +35,11 @@ Use `npm ci` (not `npm install`) so the lockfile is the source of truth and the
 tree can't drift. The app opens a Postgres connection at startup, so `db` must be
 up (or point the `DB_*` vars at another Postgres).
 
+**Shortcut:** `scripts/init.sh` runs the whole sequence above (create `.env`,
+`npm ci`, start Postgres, wait for healthy, run migrations); `scripts/teardown.sh`
+stops and removes the containers (`--volumes` also drops the DB data). Both honor
+`DB_*` from `.env` and are safe to re-run.
+
 ## Reproducible dev (Docker)
 
 ```bash

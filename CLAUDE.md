@@ -32,6 +32,8 @@ It is the "with a harness" counterpart in the Harness Engineering course.
 
 | Task                 | Command                    |
 | -------------------- | -------------------------- |
+| Init env (one-shot)  | `scripts/init.sh`          |
+| Teardown env         | `scripts/teardown.sh`      |
 | Install (locked)     | `npm ci`                   |
 | Dev server (watch)   | `npm run start:dev`        |
 | Type-check + build   | `npm run build`            |

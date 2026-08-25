@@ -5,13 +5,14 @@ Goal: a fresh session reaches an executable state in ~3 minutes. Source: Lecture
 
 ## Current state
 
-- **Latest checkpoint:** F1 Login API (register + login with JWT) complete and
-  verified. Not yet committed (commit only when the user asks).
+- **Latest checkpoint:** F2 admin seed user (`admin@example.com` / `Admin@123`,
+  via migration) complete and verified. Not yet committed (commit only when asked).
 - **Build:** `npm run build` passing.
 - **Lint:** 0 errors, 1 warning (`no-floating-promises` in `src/main.ts` — Nest default).
 - **Unit tests:** 8/8 passing (no DB needed) — app + `AuthService` + `UsersService`.
-- **E2E tests:** 7/7 passing (baseline `/` + 6 auth cases), verified against
+- **E2E tests:** 9/9 passing (baseline `/` + 6 auth + 2 admin-seed), verified against
   Dockerized `postgres:16`. DB torn down after; no containers left running.
+- **Dev scripts:** `scripts/init.sh` (env up + migrate) and `scripts/teardown.sh`.
 
 > **Env note (this session only):** the sibling project's Postgres was holding
 > host port 5432, so F1 was verified with `DB_PORT=5433` (e.g.
@@ -38,6 +39,10 @@ Goal: a fresh session reaches an executable state in ~3 minutes. Source: Lecture
   (`JWT_SECRET`, `JWT_EXPIRES_IN`) in `.env.example` + compose. Test env secret via
   `test/setup-e2e.ts`.
 
+- **F2 admin seed:** migration `1756100000000-SeedAdminUser` inserts
+  `admin@example.com` (bcrypt hash of `Admin@123`, cost 10) with
+  `ON CONFLICT DO NOTHING`; applied by `migration:run` / `scripts/init.sh`.
+
 ## In progress
 
 - _(nothing active — WIP = 1 slot is free)_
@@ -47,6 +52,8 @@ Goal: a fresh session reaches an executable state in ~3 minutes. Source: Lecture
 - `src/main.ts` emits one `no-floating-promises` lint warning (scaffold default).
 - `bcryptjs` (pure JS) is used instead of `bcrypt` — the native `bcrypt` build is
   unreliable on the Alpine/musl Docker base (see `DECISIONS.md`).
+- The admin seed uses **well-known demo credentials** — do not apply it to a real
+  production database (rotate/remove there). Flagged in the migration.
 
 ## Next steps
 
